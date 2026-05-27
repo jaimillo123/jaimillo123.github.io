@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>jai millo</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0a0a0a;
+  color: #f0f0f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Pretendard', sans-serif;
+  min-height: 100vh;
+  padding: 4rem 2rem 8rem;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 600px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 5rem; }
+header h1 {
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+.track-list { display: flex; flex-direction: column; gap: 1.5rem; }
+.track {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  transition: opacity 0.2s;
+}
+.track:hover { opacity: 0.65; }
+.track.playing .status { color: #f0f0f0; }
+.cover {
+  width: 72px; height: 72px;
+  background: #1a1a1a;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.info { flex: 1; min-width: 0; }
+.title { font-size: 15px; color: #f0f0f0; }
+.status { font-size: 14px; color: #444; }
+.player {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #0a0a0a;
+  border-top: 1px solid #1a1a1a;
+  padding: 1rem 2rem;
+  display: none;
+}
+.player.active { display: block; }
+.player-inner {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.player audio { flex: 1; height: 32px; }
+.now-playing {
+  font-size: 12px;
+  color: #888;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+footer {
+  text-align: center;
+  margin-top: 5rem;
+  font-size: 11px;
+  color: #333;
+  letter-spacing: 0.1em;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>jai millo</h1>
+  </header>
+  <div class="track-list" id="trackList"></div>
+  <footer>© jai millo</footer>
+</div>
+
+<div class="player" id="player">
+  <div class="player-inner">
+    <div class="now-playing" id="nowPlaying"></div>
+    <audio id="audio" controls></audio>
+  </div>
+</div>
+
+<script>
+// ========================================
+// 곡 정보 — 여기만 수정하면 곡 추가/변경 가능
+// ========================================
+const tracks = [
+  {
+    title: "untitled 01",
+    cover: "covers/01.jpg",
+    file: "music/01.mp3"
+  },
+  {
+    title: "untitled 02",
+    cover: "covers/02.jpg",
+    file: "music/02.mp3"
+  },
+  {
+    title: "untitled 03",
+    cover: "covers/03.jpg",
+    file: "music/03.mp3"
+  }
+];
+
+// ========================================
+// 동작 코드 — 보통은 안 건드려도 됨
+// ========================================
+const trackList = document.getElementById('trackList');
+const audio = document.getElementById('audio');
+const player = document.getElementById('player');
+const nowPlaying = document.getElementById('nowPlaying');
+
+tracks.forEach((track, idx) => {
+  const div = document.createElement('div');
+  div.className = 'track';
+  div.innerHTML = `
+    <div class="cover"><img src="${track.cover}" alt="" onerror="this.style.display='none'"></div>
+    <div class="info"><div class="title">${track.title}</div></div>
+    <div class="status">▷</div>
+  `;
+  div.addEventListener('click', () => playTrack(idx));
+  trackList.appendChild(div);
+});
+
+function playTrack(idx) {
+  const track = tracks[idx];
+  audio.src = track.file;
+  audio.play().catch(e => console.log('재생 실패:', e));
+  player.classList.add('active');
+  nowPlaying.textContent = track.title;
+  document.querySelectorAll('.track').forEach(el => el.classList.remove('playing'));
+  document.querySelectorAll('.track')[idx].classList.add('playing');
+}
+</script>
+</body>
+</html>
